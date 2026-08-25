@@ -1,0 +1,31 @@
+# Nexvani Master
+
+Standalone launcher for the Nexvani WhatsApp bot.
+
+## What it does
+
+The `index.js` launcher clones the Nexvani bot repository into a local `Nexvani` directory when needed, writes a minimal `config.env`, installs dependencies, and starts the bot with PM2. If PM2 cannot start, it falls back to Node.js with a limited restart policy.
+
+## Setup
+
+Edit this line in `index.js` before running:
+
+```js
+const SESSION_ID = 'DEX~updateThis'
+```
+
+Replace `DEX~updateThis` with a valid generated session ID that starts with `DEX~`. Do not manually change the prefix of an existing token.
+
+Run the launcher on a machine with Node.js, Git, Yarn, and PM2 available:
+
+```bash
+node index.js
+```
+
+The launcher uses the `master` branch of `Dexsam07/Nexvani` through the repository's default clone behavior.
+
+## Security
+
+Do not commit a real session ID, API key, cookie, or phone number. Keep your session value private and rotate it if it is exposed.
+
+**Made by dex with ❣**
