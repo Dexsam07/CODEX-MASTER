@@ -1,24 +1,31 @@
 'use strict'
 
 const { spawnSync, spawn } = require('child_process')
-const { existsSync, writeFileSync } = require('fs')
+const {
+  existsSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+  cpSync,
+} = require('fs')
 const path = require('path')
 
-// Replace only the value below with a generated compatible session ID.
+// Replace this placeholder with a generated compatible session ID.
 const SESSION_ID = 'DEX~updateThis'
 
 const REPOSITORY_URL = 'https://github.com/Dexsam07/Nexvani.git'
-const PROJECT_DIR = 'Nexvani'
+const ROOT_DIR = process.cwd()
+const SOURCE_DIR = path.join(ROOT_DIR, '.nexvani-source')
 const PM2_NAME = 'Nexvani'
-const restartWindow = 30_000
-const maxRestarts = 5
+const RESTART_WINDOW = 30_000
+const MAX_RESTARTS = 5
 
 let nodeRestartCount = 0
 let lastRestartTime = Date.now()
 
 function startNode() {
   const child = spawn('node', ['index.js'], {
-    cwd: PROJECT_DIR,
+    cwd: ROOT_DIR,
     stdio: 'inherit',
     env: { ...process.env },
   })
@@ -27,11 +34,11 @@ function startNode() {
     if (code === 0) return
 
     const now = Date.now()
-    if (now - lastRestartTime > restartWindow) nodeRestartCount = 0
+    if (now - lastRestartTime > RESTART_WINDOW) nodeRestartCount = 0
     lastRestartTime = now
     nodeRestartCount += 1
 
-    if (nodeRestartCount > maxRestarts) {
+    if (nodeRestartCount > MAX_RESTARTS) {
       console.error('Node.js is restarting continuously. Stopping retries.')
       return
     }
@@ -47,7 +54,7 @@ function startNode() {
 
 function startPm2() {
   const pm2 = spawn('yarn', ['pm2', 'start', 'index.js', '--name', PM2_NAME, '--attach'], {
-    cwd: PROJECT_DIR,
+    cwd: ROOT_DIR,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env },
   })
@@ -71,9 +78,9 @@ function startPm2() {
     if (!/restart|online|connect/i.test(output)) return
 
     restartCount += 1
-    if (restartCount > maxRestarts) {
+    if (restartCount > MAX_RESTARTS) {
       spawnSync('yarn', ['pm2', 'delete', PM2_NAME], {
-        cwd: PROJECT_DIR,
+        cwd: ROOT_DIR,
         stdio: 'inherit',
       })
       startNode()
@@ -88,7 +95,7 @@ function installDependencies() {
     'yarn',
     ['install', '--force', '--non-interactive', '--network-concurrency', '3'],
     {
-      cwd: PROJECT_DIR,
+      cwd: ROOT_DIR,
       stdio: 'inherit',
       env: { ...process.env, CI: 'true' },
     }
@@ -101,35 +108,56 @@ function installDependencies() {
 }
 
 function checkDependencies() {
-  if (!existsSync(path.resolve(PROJECT_DIR, 'package.json'))) {
-    throw new Error(`${PROJECT_DIR}/package.json not found`)
+  if (!existsSync(path.join(ROOT_DIR, 'package.json'))) {
+    throw new Error('package.json not found after source migration')
   }
 
   const result = spawnSync('yarn', ['check', '--verify-tree'], {
-    cwd: PROJECT_DIR,
+    cwd: ROOT_DIR,
     stdio: 'inherit',
   })
 
   if (result.status !== 0) installDependencies()
 }
 
-function cloneRepository() {
-  const result = spawnSync('git', ['clone', REPOSITORY_URL, PROJECT_DIR], { stdio: 'inherit' })
+function cloneSource() {
+  if (existsSync(SOURCE_DIR)) rmSync(SOURCE_DIR, { recursive: true, force: true })
+
+  const result = spawnSync('git', ['clone', '--depth', '1', REPOSITORY_URL, SOURCE_DIR], {
+    stdio: 'inherit',
+  })
+
   if (result.error || result.status !== 0) {
     throw new Error(`Failed to clone Nexvani: ${result.error?.message || `exit code ${result.status}`}`)
   }
+}
+
+function migrateSourceToRoot() {
+  for (const entry of readdirSync(SOURCE_DIR)) {
+    if (entry === '.git' || entry === 'config.env') continue
+    cpSync(path.join(SOURCE_DIR, entry), path.join(ROOT_DIR, entry), {
+      recursive: true,
+      force: true,
+    })
+  }
+
+  rmSync(SOURCE_DIR, { recursive: true, force: true })
 
   writeFileSync(
-    path.join(PROJECT_DIR, 'config.env'),
+    path.join(ROOT_DIR, 'config.env'),
     `VPS=true\nSESSION_ID=${SESSION_ID}\nAUTO_UPDATE=true\n`,
     { encoding: 'utf8', mode: 0o600 }
   )
+}
 
+function prepareRoot() {
+  cloneSource()
+  migrateSourceToRoot()
   installDependencies()
 }
 
 try {
-  if (!existsSync(PROJECT_DIR)) cloneRepository()
+  if (!existsSync(path.join(ROOT_DIR, 'package.json'))) prepareRoot()
   else checkDependencies()
   startPm2()
 } catch (error) {
