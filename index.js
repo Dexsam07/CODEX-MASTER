@@ -1,4 +1,4 @@
-'use strict'
+ strict'
 
 const { spawnSync, spawn } = require('child_process')
 const {
@@ -11,7 +11,7 @@ const {
 const path = require('path')
 
 // Replace this placeholder with a generated compatible session ID.
-const SESSION_ID = 'DEX~updateThis'
+const SESSION_ID = 'DEX~j5YX2DrI#DbOlrRWZzbYTurVPhFX2yFysWI3tnPF4Gl0g7WuD2ik'
 
 const REPOSITORY_URL = 'https://github.com/Dexsam07/Nexvani.git'
 const ROOT_DIR = process.cwd()
