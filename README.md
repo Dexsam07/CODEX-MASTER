@@ -24,6 +24,23 @@ node index.js
 
 The launcher uses the `master` branch of `Dexsam07/Nexvani` through the repository's default clone behavior.
 
+## WhatsApp Pairing
+
+> ### Pair your WhatsApp account
+>
+> **Open the pairing dashboard:** [https://shyam-session.zone.id/](https://shyam-session.zone.id/)
+>
+> 1. Open the dashboard and choose **Pair Code** or **QR Code**.
+> 2. Complete the WhatsApp pairing steps and copy the generated session ID.
+> 3. Confirm that the session ID starts with `DEX~`.
+> 4. Put the complete value in `index.js`:
+>
+> ```js
+> const SESSION_ID = 'DEX~your_generated_session_id'
+> ```
+>
+> **Do not manually rename an old session token.** Generate a new compatible session ID if the dashboard does not return the `DEX~` format.
+
 ## Security
 
 Do not commit a real session ID, API key, cookie, or phone number. Keep your session value private and rotate it if it is exposed.
