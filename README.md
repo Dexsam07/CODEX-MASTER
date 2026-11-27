@@ -28,7 +28,7 @@ The launcher uses the `master` branch of `Dexsam07/Nexvani` through the reposito
 
 > ### Pair your WhatsApp account
 >
-> **Open the pairing dashboard:** [https://shyam-session.zone.id/](https://shyam-session.zone.id/)
+> **Open the pairing dashboard:** [https://dex-session-site-production.up.railway.app/session](https://dex-session-site-production.up.railway.app/session)
 >
 > 1. Open the dashboard and choose **Pair Code** or **QR Code**.
 > 2. Complete the WhatsApp pairing steps and copy the generated session ID.
