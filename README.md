@@ -1,10 +1,10 @@
-# Nexvani Master
+# CODEX MASTER
 
-Standalone launcher for the Nexvani WhatsApp bot.
+Standalone launcher for the CODEX MD WhatsApp bot.
 
 ## What it does
 
-The `index.js` launcher clones the Nexvani bot repository into a local `Nexvani` directory when needed, writes a minimal `config.env`, installs dependencies, and starts the bot with PM2. If PM2 cannot start, it falls back to Node.js with a limited restart policy.
+The `index.js` launcher clones the CODEX MD bot repository into a local `.codex-md-source` directory when needed, writes a minimal `config.env`, installs dependencies, and starts the bot with PM2. If PM2 cannot start, it falls back to Node.js with a limited restart policy.
 
 ## Setup
 
@@ -22,7 +22,7 @@ Run the launcher on a machine with Node.js, Git, Yarn, and PM2 available:
 node index.js
 ```
 
-The launcher uses the `master` branch of `Dexsam07/Nexvani` through the repository's default clone behavior.
+The launcher uses the `master` branch of `Dexsam07/CODEX-MD` through the repository's default clone behavior.
 
 ## WhatsApp Pairing
 

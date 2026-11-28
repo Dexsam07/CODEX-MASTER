@@ -13,10 +13,10 @@ const path = require('path')
 // Replace this placeholder with a generated compatible session ID.
 const SESSION_ID = 'DEX~updateThis'
 
-const REPOSITORY_URL = 'https://github.com/Dexsam07/Nexvani.git'
+const REPOSITORY_URL = 'https://github.com/Dexsam07/CODEX-MD.git'
 const ROOT_DIR = process.cwd()
-const SOURCE_DIR = path.join(ROOT_DIR, '.nexvani-source')
-const PM2_NAME = 'Nexvani'
+const SOURCE_DIR = path.join(ROOT_DIR, '.codex-md-source')
+const PM2_NAME = 'CODEX-MD'
 const RESTART_WINDOW = 30_000
 const MAX_RESTARTS = 5
 
@@ -128,7 +128,7 @@ function cloneSource() {
   })
 
   if (result.error || result.status !== 0) {
-    throw new Error(`Failed to clone Nexvani: ${result.error?.message || `exit code ${result.status}`}`)
+    throw new Error(`Failed to clone CODEX MD: ${result.error?.message || `exit code ${result.status}`}`)
   }
 }
 
@@ -161,6 +161,6 @@ try {
   else checkDependencies()
   startPm2()
 } catch (error) {
-  console.error(`[Nexvani launcher] ${error.message}`)
+  console.error(`[CODEX MD launcher] ${error.message}`)
   process.exitCode = 1
 }
