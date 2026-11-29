@@ -133,8 +133,13 @@ function cloneSource() {
 }
 
 function migrateSourceToRoot() {
+  // The bot reads its own git history at startup and stops with "Error session" without it,
+  // so the cloned .git folder must come along (it replaces any .git already in the root).
+  const rootGit = path.join(ROOT_DIR, '.git')
+  if (existsSync(rootGit)) rmSync(rootGit, { recursive: true, force: true })
+
   for (const entry of readdirSync(SOURCE_DIR)) {
-    if (entry === '.git' || entry === 'config.env') continue
+    if (entry === 'config.env') continue
     cpSync(path.join(SOURCE_DIR, entry), path.join(ROOT_DIR, entry), {
       recursive: true,
       force: true,
